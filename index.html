@@ -9,14 +9,33 @@
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- React y ReactDOM -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   
   <!-- Babel para compilar JSX en el navegador -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.28.5/babel.min.js"></script>
   
   <!-- FontAwesome para los iconos -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        @supports (height: 100dvh) {
+            .h-screen { height: 100dvh; }
+            .min-h-screen { min-height: 100dvh; }
+        }
+    </style>
 </head>
 <body class="antialiased">
   <!-- Contenedor principal donde React inyectará la aplicación -->
@@ -143,12 +162,12 @@
       
       // Quiz State
       const [quizState, setQuizState] = useState(quizQuestions.map(() => null));
-      const [quizScore, setQuizScore] = useState(0);
+      const quizScore = quizState.filter(answer => answer?.isCorrect).length;
 
       const handleQuizAnswer = (qIndex, oIndex) => {
         if (quizState[qIndex] !== null) return;
         const isCorrect = quizQuestions[qIndex].correct === oIndex;
-        if (isCorrect) setQuizScore(prev => prev + 1);
+        
         const newState = [...quizState];
         newState[qIndex] = { selected: oIndex, isCorrect };
         setQuizState(newState);
@@ -990,7 +1009,7 @@
                   
                   {/* Progress Tracker */}
                   <div className="mt-4 md:mt-0 flex flex-col items-end">
-                    <div className="flex items-center gap-2 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 px-4 py-2 rounded-full font-bold text-indigo-800 shadow-sm">
+                    <div role="status" className="flex items-center gap-2 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 px-4 py-2 rounded-full font-bold text-indigo-800 shadow-sm">
                       <Award size={20} className="text-purple-500"/>
                       Puntuación: {quizScore} / {quizQuestions.length}
                     </div>
@@ -1000,6 +1019,10 @@
                         style={{ width: `${(quizState.filter(s => s !== null).length / quizQuestions.length) * 100}%` }}
                       />
                     </div>
+                  {quizState.every(Boolean) && (
+                                    <button type="button" className="mt-3 rounded-lg bg-indigo-700 text-white px-4 py-2"
+                                        onClick={() => setQuizState(quizQuestions.map(() => null))}>Repetir el test</button>
+                                )}
                   </div>
                 </div>
                 
